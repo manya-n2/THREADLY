@@ -1,0 +1,88 @@
+package online.threadly.user_authentication.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+@Data //Generates boilerplate code automatically.
+@Entity //Marks a class as a JPA entity, meaning it maps to a database table
+@AllArgsConstructor //Generates a constructor with all fields as parameters.
+
+@Table(name="users")
+public class User implements UserDetails  {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID ID;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column(unique = true)
+    private String email;
+
+    @Column(unique = true)
+    private String phone;
+
+    private String address;
+
+    @Enumerated(EnumType.STRING)//CONVERTS THE ENUM VALUE(ADMIN/USER) TO STRING
+    private Role role=Role.USER;
+
+    @Column(updatable = false , nullable = false)
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate(){
+        System.out.println("Hello,i am printing my name because i want to do this before adding a product");
+        this.createdAt=LocalDateTime.now();
+    }
+
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of();
+    }
+
+    @Override
+    public @Nullable String getPassword() {
+        return this.password;
+    }
+
+    @Override
+    public String getUsername() {
+        return this.email;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return UserDetails.super.isAccountNonExpired();
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return UserDetails.super.isAccountNonLocked();
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return UserDetails.super.isCredentialsNonExpired();
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return UserDetails.super.isEnabled();
+    }
+}
+
