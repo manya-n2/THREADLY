@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  threadly-product-service:
+    image: manyayayaya/threadly-product-service #package containing all the information
+    container_name: threadly-product-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://threadly-product-db:5432/threadly-product-db
+      SPRING_DATASOURCE_USERNAME: manya
+      SPRING_DATASOURCE_PASSWORD: manya
+
+    depends_on:
+      - threadly-product-db
+    networks:
+      - threadly-network
+
+  threadly-product-db:
+    image: postgres:16-alpine
+    container_name: threadly-product-db
+    environment:
+      POSTGRES_USER: manya
+      POSTGRES_PASSWORD: manya
+      POSTGRES_DB: threadly-product-db
+    ports:
+      - "5432:5432"
+    volumes:
+      - threadly-product-db-data:/var/lib/postgresql/data #data is persistent even in case of docker down#
+    networks:
+      - threadly-network
+
+volumes:
+  threadly-product-db-data:
+
+networks:
+  threadly-network:
+    driver: bridge
